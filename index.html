@@ -515,11 +515,7 @@ $('#btPrecosZerar').onclick=async()=>{if(!confirm('Apagar TODA a base de preços
   PRECOS={};if(!CLOUD)LS.set('precos',PRECOS);infoPrecos();};
 // ---------- configurações ----------
 function desenhaCfg(){
-  {const L=leListas();$('#lsEmb').value=L.emb.join('
-');$('#lsDes').value=L.des.join('
-');$('#lsLoc').value=L.loc.join('
-');$('#lsEsc').value=L.esc.join('
-');}
+  {const L=leListas();$('#lsEmb').value=L.emb.join('\n');$('#lsDes').value=L.des.join('\n');$('#lsLoc').value=L.loc.join('\n');$('#lsEsc').value=L.esc.join('\n');}
   $('#tbEmp').innerHTML='<tr><th>Razão social</th><th>CNPJ</th><th>IE</th><th>Endereço</th><th></th></tr>'+(CFG.empresas||[]).map((e,i)=>
     '<tr><td><input data-e="'+i+'" data-k="nome" value="'+esc(e.nome)+'" style="width:100%"></td><td><input data-e="'+i+'" data-k="cnpj" value="'+esc(e.cnpj)+'" style="width:150px"></td><td><input data-e="'+i+'" data-k="ie" value="'+esc(e.ie||'')+'" style="width:90px"></td><td><input data-e="'+i+'" data-k="end" value="'+esc(e.end)+'" style="width:100%"></td><td>'+
     (i?'<button class="b sec" data-up="'+i+'">↑ padrão</button> ':'')+'<button class="b sec" data-rm="'+i+'">x</button></td></tr>').join('');
@@ -532,8 +528,7 @@ function desenhaCfg(){
 $('#btEmpAdd').onclick=()=>{CFG.empresas.push({nome:'',cnpj:'',ie:'',end:''});desenhaCfg();};
 $('#btCfgGravar').onclick=async()=>{
   if(CLOUD)CFG.inicio_numero=parseInt($('#cfgProx').value)||1;else{CFG.prox=parseInt($('#cfgProx').value)||1;CFG.ano=parseInt($('#cfgAno').value)||new Date().getFullYear();}
-  {const L={},m={emb:'#lsEmb',des:'#lsDes',loc:'#lsLoc',esc:'#lsEsc'};for(const k in m)L[k]=[...new Set($(m[k]).value.split('
-').map(x=>x.trim().toUpperCase()).filter(Boolean))];CFG.listas=L;poeListas(L);}
+  {const L={},m={emb:'#lsEmb',des:'#lsDes',loc:'#lsLoc',esc:'#lsEsc'};for(const k in m)L[k]=[...new Set($(m[k]).value.split('\n').map(x=>x.trim().toUpperCase()).filter(Boolean))];CFG.listas=L;poeListas(L);}
   CFG.criado=$('#cfgCriado').value.trim();CFG.sep=$('#cfgSep').value.trim();CFG.sol=$('#cfgSol').value.trim();CFG.legal=$('#cfgLegal').value;
   if(CLOUD){const d=Object.assign({},CFG);delete d.prox;delete d.ano;const {error}=await sb.from('rom_config').upsert({id:'config',dados:d,atualizado_em:new Date().toISOString(),atualizado_por:eu});
     $('#infoCfg').textContent=error?'Não gravou: '+error.message:'Gravado online. Vale para todos na próxima vez que abrirem a página.';}
