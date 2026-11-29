@@ -230,7 +230,7 @@ details.alt{margin-top:10px}details.alt summary{cursor:pointer;color:var(--cinza
 <!-- ============ 5. HISTÓRICO ============ -->
 <section class="pg" id="pg-his">
   <div class="card">
-    <h2>Romaneios emitidos neste navegador</h2>
+    <h2 id="tHist">Romaneios emitidos neste navegador</h2>
     <div class="linha"><button class="b sec" id="btHisExp">Baixar histórico (.csv)</button></div>
     <div style="max-height:520px;overflow:auto"><table class="grade" id="tbHis"></table></div>
   </div>
@@ -533,7 +533,7 @@ function gate(qual,msg){$('#gate').style.display=qual?'flex':'none';$('#gform').
   if(msg!=null)$(qual==='senha'?'#s-msg':'#g-msg').textContent=msg;}
 async function entra(s){const u=s.user;eu=(u.email||'').toLowerCase();
   if(!(u.user_metadata&&u.user_metadata.senha_definida)){gate('senha','');return;}
-  gate(null);ADMIN=eu===DONO;document.body.classList.toggle('admin',ADMIN);$('#quem').textContent=eu;$('#btSair').style.display='';
+  gate(null);$('#tHist').textContent='Romaneios emitidos (todos os usuários)';ADMIN=eu===DONO;document.body.classList.toggle('admin',ADMIN);$('#quem').textContent=eu;$('#btSair').style.display='';
   try{await carregaNuvem();infoPrecos();}catch(e){alert('Não consegui carregar os dados online: '+(e.message||e));}}
 async function iniciaNuvem(){
   if(!window.supabase){gate('login','Não carregou a biblioteca de login (internet bloqueada?).');return;}
