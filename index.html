@@ -571,10 +571,12 @@ async function carregaNuvem(){
   const c=await sb.from('rom_config').select('dados').eq('id','config').maybeSingle(); if(c.error)throw c.error;
   if(c.data)CFG=Object.assign({},CFG,c.data.dados);
   if(CFG.listas)poeListas(CFG.listas);
+  // Histórico antes dos preços (a base de preços demora): a aba 1 já mostra quais ondas têm romaneio
+  {const h=await sb.from('rom_romaneios').select('numero_fmt,dados,emitido_por,emitido_em').order('id',{ascending:false}).limit(1000); if(h.error)throw h.error;
+  HIST=h.data.map(hist1); if(LIDOS.length)desenhaLidos();}
   PRECOS={}; for(let de=0;;de+=1000){const p=await sb.from('rom_precos').select('codigo,descricao,valor').order('codigo').range(de,de+999); if(p.error)throw p.error;
     p.data.forEach(x=>PRECOS[x.codigo]={d:x.descricao||'',v:+x.valor}); if(p.data.length<1000)break;}
-  const h=await sb.from('rom_romaneios').select('numero_fmt,dados,emitido_por,emitido_em').order('id',{ascending:false}).limit(1000); if(h.error)throw h.error;
-  HIST=h.data.map(hist1);}
+}
 // ---------- impressão (o número é dado aqui) ----------
 // Dá o número aos romaneios que ainda não têm. Devolve false se o usuário desistiu ou deu erro.
 async function numerar(idx,acao){
@@ -759,7 +761,9 @@ async function entra(s){const u=s.user;eu=(u.email||'').toLowerCase();
   let ac=null;try{const r=await sb.rpc('meu_acesso');if(!r.error)ac=r.data||{};}catch(e){}
   if(ac&&!ac.romaneio){gate('login','O usuário '+eu+' não tem acesso ao Gerador de Romaneio. Fale com a Inteligência Logística.');return;}
   gate(null);$('#tHist').textContent='Romaneios emitidos (todos os usuários)';ADMIN=!!(ac&&ac.romaneio_admin);document.body.classList.toggle('admin',ADMIN);$('#quem').textContent=eu.endsWith('@'+DOM_USR)?eu.split('@')[0].toUpperCase():eu;$('#btSair').style.display='';
-  try{await carregaNuvem();infoPrecos();}catch(e){alert('Não consegui carregar os dados online: '+(e.message||e));}}
+  try{await carregaNuvem();infoPrecos();if(LIDOS.length)desenhaLidos();
+    // montou antes de a base de preços terminar de carregar: completa os valores
+    if(ROMS.length){ROMS.forEach(R=>R.itens.forEach(it=>{if(it.vu==null)it.vu=preco(it)}));desenhaRoms();}}catch(e){alert('Não consegui carregar os dados online: '+(e.message||e));}}
 async function iniciaNuvem(){
   if(!window.supabase){gate('login','Não carregou a biblioteca de login (internet bloqueada?).');return;}
   sb=window.supabase.createClient(SB_URL,SB_KEY);
